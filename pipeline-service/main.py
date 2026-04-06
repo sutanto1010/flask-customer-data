@@ -9,7 +9,13 @@ from models.customer import Customer
 from services.ingestion import fetch_all_customers, load_customers_to_postgres
 
 
-app = FastAPI()
+app = FastAPI(
+    title="Pipeline Service API",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+)
 
 
 @app.on_event("startup")

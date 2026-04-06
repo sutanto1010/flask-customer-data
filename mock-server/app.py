@@ -2,6 +2,7 @@ import json
 import os
 
 from flask import Flask, abort, jsonify, request
+from flask_swagger_ui import get_swaggerui_blueprint
 
 
 def _load_customers() -> list[dict]:
@@ -16,6 +17,83 @@ def _load_customers() -> list[dict]:
 CUSTOMERS = _load_customers()
 
 app = Flask(__name__)
+
+OPENAPI_SPEC = {
+    "openapi": "3.0.3",
+    "info": {"title": "Mock Server API", "version": "1.0.0"},
+    "paths": {
+        "/api/health": {
+            "get": {
+                "summary": "Health check",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {"application/json": {"schema": {"type": "object"}}},
+                    }
+                },
+            }
+        },
+        "/api/customers": {
+            "get": {
+                "summary": "List customers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "integer", "minimum": 1, "default": 1},
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "integer", "minimum": 1, "default": 10},
+                    },
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Customer page",
+                        "content": {"application/json": {"schema": {"type": "object"}}},
+                    },
+                    "400": {"description": "Invalid query params"},
+                },
+            }
+        },
+        "/api/customers/{customer_id}": {
+            "get": {
+                "summary": "Get customer by id",
+                "parameters": [
+                    {
+                        "name": "customer_id",
+                        "in": "path",
+                        "required": True,
+                        "schema": {"type": "string"},
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Customer",
+                        "content": {"application/json": {"schema": {"type": "object"}}},
+                    },
+                    "404": {"description": "Customer not found"},
+                },
+            }
+        },
+    },
+}
+
+SWAGGER_URL = "/docs"
+API_URL = "/openapi.json"
+
+swaggerui_blueprint = get_swaggerui_blueprint(
+    SWAGGER_URL, API_URL, config={"app_name": "Mock Server API"}
+)
+app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
+
+
+@app.get("/openapi.json")
+def openapi():
+    return jsonify(OPENAPI_SPEC)
 
 
 @app.get("/api/health")
