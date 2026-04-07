@@ -11,6 +11,13 @@
 docker-compose up -d --build
 ```
 
+## API Docs
+
+- Mock server Swagger UI: http://localhost:5000/docs
+- Mock server OpenAPI JSON: http://localhost:5000/openapi.json
+- Pipeline service Swagger UI: http://localhost:8000/docs
+- Pipeline service OpenAPI JSON: http://localhost:8000/openapi.json
+
 ## Test
 
 ```bash
